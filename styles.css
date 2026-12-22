@@ -26,7 +26,7 @@
 .btn:disabled.btn--danger { background: var(--danger); }
 
 /* The always-visible data warning */
-.notice { margin: var(--space-4) auto 0; font-size: var(--text-sm); color: var(--muted); text-align: center; max-width: 52ch; }
+.notice { margin: var(--space-4) 0 0; font-size: var(--text-sm); color: var(--muted); text-align: justify; hyphens: auto; max-width: none; }
 .notice strong { color: var(--text); font-weight: 600; }
 
 /* Jar */
