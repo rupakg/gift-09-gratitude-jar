@@ -3,7 +3,7 @@ import config from "./series-config.js";
 import { getGift, renderHeader, renderFooter, applyGiftTheme } from "./shell.js";
 import { initShare } from "./share.js";
 import { prefersReducedMotion } from "./tokens/graphics.js";
-import { MAX_LENGTH, MAX_NOTES, STORAGE_KEY, addNote, deleteNote, drawNote, exportText, exportFileName, loadNotes, saveNotes, clearNotes, charCount, limitText, fillLevel } from "./jar.js";
+import { MAX_LENGTH, MAX_NOTES, STORAGE_KEY, addNote, deleteNote, drawNote, exportText, exportFileName, loadNotes, saveNotes, clearNotes, charCount, cleanText, limitText, fillLevel } from "./jar.js";
 import { buildJar, renderSlips } from "./art.js";
 
 const gift = getGift(document.documentElement.dataset.gift);
@@ -88,8 +88,11 @@ function updateCount() {
   const c = charCount(ta.value);
   $("note-count").textContent = `${c} / ${MAX_LENGTH}`;
   $("note-count").classList.toggle("over", c > MAX_LENGTH);
+  // Blank or whitespace-only text cannot be added, so the button waits until there are real words.
+  $("add-btn").disabled = cleanText(ta.value) === "";
 }
 ta.addEventListener("input", updateCount);
+updateCount();
 ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("add-form").requestSubmit(); } });
 $("add-form").addEventListener("submit", (e) => {
   e.preventDefault();
