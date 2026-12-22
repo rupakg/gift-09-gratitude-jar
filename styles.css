@@ -40,6 +40,9 @@
 .jar-lid-line { stroke: var(--on-accent); stroke-width: 2; opacity: 0.45; fill: none; }
 .jar { --heart-red: #D7263D; }
 .jar-heart { fill: var(--heart-red); }
+/* The halo fades as the jar fills (gone to a faint trace by about 20 notes), so it does not tint the pile of notes. */
+.jar-heart-glow-wrap { opacity: calc(1 - min(var(--fill, 0) * 2, 1) * 0.85); }
+@media (prefers-reduced-motion: no-preference) { .jar-heart-glow-wrap { transition: opacity 700ms ease; } }
 /* A soft red halo behind the heart pulses slowly (transform and opacity only). Static glow when motion is reduced. */
 .jar-heart-glow { fill: var(--heart-red); transform-box: fill-box; transform-origin: center; opacity: 0.55; transform: scale(1.5); }
 @media (prefers-reduced-motion: no-preference) {

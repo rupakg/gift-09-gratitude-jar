@@ -33,7 +33,8 @@ export function buildJar(svg) {
   const lid = el("g", { class: "jar-lid" }, svg);
   el("rect", { class: "jar-lid-body", x: 56, y: 62, width: 188, height: 30, rx: 9 }, lid);
   el("path", { class: "jar-lid-line", d: "M70 72 H230 M70 82 H230" }, lid);
-  el("path", { class: "jar-heart-glow", d: "M150 244 C150 244 128 229 128 215 C128 204 142 202 150 212 C158 202 172 204 172 215 C172 229 150 244 150 244Z", filter: "url(#jar-heart-blur)" }, front);
+  const glowWrap = el("g", { class: "jar-heart-glow-wrap" }, front);
+  el("path", { class: "jar-heart-glow", d: "M150 244 C150 244 128 229 128 215 C128 204 142 202 150 212 C158 202 172 204 172 215 C172 229 150 244 150 244Z", filter: "url(#jar-heart-blur)" }, glowWrap);
   el("path", { class: "jar-heart", d: "M150 244 C150 244 128 229 128 215 C128 204 142 202 150 212 C158 202 172 204 172 215 C172 229 150 244 150 244Z" }, front);
   return { slips };
 }
