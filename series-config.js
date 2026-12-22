@@ -131,7 +131,7 @@ const config = {
       "effort": "S",
       "skin": "warm",
       "accent": "#5A6B1B",
-      "appUrl": "",
+      "appUrl": "https://gift-09-gratitude-jar.vercel.app/",
       "postUrl": ""
     },
     {
