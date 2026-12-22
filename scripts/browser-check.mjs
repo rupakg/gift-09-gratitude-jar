@@ -195,7 +195,7 @@ await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-m
 await open(BASE); await addNoteUI("Motion note"); 
 check(await ev(`document.getAnimations().length >= 1`) , "normal motion: the new slip animates");
 
-// Import from a text file (the file the export step saved above)
+// Import from a text file (the file the export step saved above), then send-a-jar and open it as the receiver
 await size(375, 900); await open(BASE); await ev(`localStorage.clear()`); await open(BASE);
 const exported = join(out, files[0]);
 const setFile = async (path) => { const doc = await send("DOM.getDocument"); const q = await send("DOM.querySelector", { nodeId: doc.result.root.nodeId, selector: "#import-file" }); await send("DOM.setFileInputFiles", { files: [path], nodeId: q.result.nodeId }); await sleep(400); };
@@ -210,6 +210,42 @@ check(await ev(`[...document.querySelectorAll("#note-list .note-text")].some(e =
 const empty = join(out, "empty-import.txt"); writeFileSync(empty, "  \n"); await setFile(empty);
 check((await ev(`document.getElementById("keep-status").textContent`)).includes("No notes were found"), "import: an empty file is reported, nothing added");
 
+// Send: build a link from the jar
+await ev(`(() => { const e = document.getElementById("send-from"); e.value = "Sam <b>Lee</b>"; })()`);
+await click("#send-make"); await sleep(200);
+const sendLink = await ev(`document.getElementById("send-link").value`);
+check(sendLink.startsWith(BASE + "#jar1=") && !(await ev(`document.getElementById("send-result").hidden`)) && /^Link ready: 5 notes, /.test(await ev(`document.getElementById("send-status").textContent`)), "send: link created for 5 notes: " + sendLink.length + " chars");
+check(await ev(NOHSCROLL), "send: no horizontal scroll with the link shown at 375px");
+await click("#send-copy"); await sleep(300);
+check((await ev(`navigator.clipboard.readText().catch(() => "")`)) === sendLink, "send: Copy link puts the link on the clipboard");
+await addNoteUI("A sixth note"); 
+check(await ev(`document.getElementById("send-result").hidden`), "send: the link is hidden once the jar changes (it would be out of date)");
+
+// Receive: a different, empty jar opens the link
+await ev(`localStorage.clear()`); await open(sendLink);
+check(await ev(`!document.getElementById("received-wrap").hidden`) && (await ev(`document.getElementById("recv-intro").textContent`)).startsWith("Sam <b>Lee</b> sent you a jar with 5 notes."), "receive: panel names the sender (as plain text) and the note count");
+check(await ev(`document.querySelector("#received b") === null`), "receive: sender name markup stays inert");
+check((await jarCount()).includes("empty") && (await stored()) === null, "receive: the reader's own jar is untouched (still empty)");
+const got = [];
+for (let i = 0; i < 14; i++) { await click("#recv-draw"); await sleep(120); got.push(await ev(`document.getElementById("recv-drawn-text").textContent`)); }
+check(got.every((t, i) => i === 0 || t !== got[i - 1]) && new Set(got).size === 5, "receive: draws never repeat in a row and reach all 5 notes");
+check(await ev(`document.getElementById("recv-draw").textContent === "Draw another"`), "receive: button becomes Draw another");
+check(await ev(`document.querySelectorAll("#jar .slip").length === 0`), "receive: drawing from the sent jar does not put slips in the reader's jar");
+await size(320, 900); await open(sendLink);
+check(await ev(NOHSCROLL) && (await ev(SMALLTAPS)).length === 0, "receive: 320px, no horizontal scroll and 44px tap targets " + JSON.stringify(await ev(SMALLTAPS)));
+await shot("received", true);
+await click("#recv-keep"); await sleep(200);
+check((await jarCount()) === "5 notes in the jar" && /^Added 5 notes/.test(await ev(`document.getElementById("recv-status").textContent`)) && await ev(`document.getElementById("recv-keep").disabled`), "receive: Add these to my jar merges all 5, then the button is disabled");
+await click("#recv-close"); await sleep(100);
+check(await ev(`document.getElementById("received-wrap").hidden && location.hash === ""`), "receive: Dismiss hides the panel and clears the link from the address");
+// A damaged link and a too-long link
+await open(BASE + "#jar1=!!!");
+check((await ev(`document.getElementById("recv-intro").textContent`)).includes("damaged") && await ev(`document.getElementById("recv-draw").hidden && document.getElementById("recv-keep").hidden`), "receive: a damaged link shows a message and no draw button");
+await open(BASE + "#jar1=" + "a".repeat(6100));
+check((await ev(`document.getElementById("recv-intro").textContent`)).includes("too long"), "receive: an oversized link is refused");
+await open(BASE + "#main");
+check(await ev(`document.getElementById("received-wrap").hidden`), "receive: other hashes (skip link) do not open the panel");
+check(pageErrors.length === 0, "no page errors during import and send-a-jar" + (pageErrors.length ? ": " + JSON.stringify(pageErrors) : ""));
 await ev(`localStorage.clear()`);
 
 // Print: controls hidden

@@ -48,6 +48,21 @@
     </div>
     <div class="container container--narrow">
 
+      <div class="bezel" id="received-wrap" hidden><section class="card received" id="received" aria-labelledby="recv-h">
+        <h2 id="recv-h">A jar for you</h2>
+        <p id="recv-intro"></p>
+        <div class="actions" id="recv-actions">
+          <button type="button" class="btn" id="recv-draw">Draw a note</button>
+          <button type="button" class="btn btn--ghost" id="recv-keep">Add these to my jar</button>
+          <button type="button" class="btn btn--ghost" id="recv-close">Dismiss</button>
+        </div>
+        <div class="drawn" id="recv-drawn" role="status" aria-live="polite" tabindex="-1" hidden>
+          <p class="drawn-date" id="recv-drawn-date"></p>
+          <p class="drawn-text" id="recv-drawn-text"></p>
+        </div>
+        <p class="status" id="recv-status" role="status" aria-live="polite"></p>
+      </section></div>
+
       <section class="stage" aria-label="Your jar">
         <div class="jar-wrap">
           <svg id="jar" class="jar" viewBox="20 44 260 310" role="img" aria-labelledby="jar-label" focusable="false"></svg>
@@ -92,6 +107,26 @@
         <p class="hint">Got a file from a saved jar? Adding it puts those notes into this jar and skips any already here.</p>
         <p class="status" id="keep-status" role="status" aria-live="polite"></p>
         <input id="copy-fallback" type="text" readonly hidden aria-label="Text to copy">
+      </section></div>
+
+      <div class="bezel"><section class="card" aria-labelledby="send-h">
+        <h2 id="send-h">Send your jar</h2>
+        <p>Make a link that carries your notes. Whoever opens it can draw from your jar, or add the notes to their own.</p>
+        <p class="hint"><strong>Privacy:</strong> the notes are inside the link itself, so anyone who gets the link can read them, and so can the app you send it through. Send it only to people you trust. This app uploads and stores nothing.</p>
+        <label for="send-from">Your name (optional)</label>
+        <input id="send-from" type="text" maxlength="40" autocomplete="off" placeholder="Who it is from">
+        <div class="actions">
+          <button type="button" class="btn" id="send-make">Create jar link</button>
+        </div>
+        <div id="send-result" class="send-result" hidden>
+          <label for="send-link">Your jar link</label>
+          <input id="send-link" type="text" readonly>
+          <div class="actions">
+            <button type="button" class="btn" id="send-copy">Copy link</button>
+            <button type="button" class="btn btn--ghost" id="send-share" hidden>Share</button>
+          </div>
+        </div>
+        <p class="status" id="send-status" role="status" aria-live="polite"></p>
       </section></div>
 
       <div class="bezel"><section class="card" aria-labelledby="all-h">

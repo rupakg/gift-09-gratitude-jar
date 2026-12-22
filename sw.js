@@ -1,8 +1,8 @@
 // Offline support: cache the app files on first load, then serve them when the network is gone.
 // Same-origin GET only. Bump CACHE when files change so old copies are replaced.
-const CACHE = "gratitude-jar-v1";
+const CACHE = "gratitude-jar-v2";
 const FILES = [
-  "./", "index.html", "app.js", "jar.js", "art.js", "shell.js", "share.js", "series-config.js", "styles.css",
+  "./", "index.html", "app.js", "jar.js", "jarlink.js", "art.js", "shell.js", "share.js", "series-config.js", "styles.css",
   "tokens/tokens.css", "tokens/motion.css", "tokens/graphics.js", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "manifest.webmanifest",
 ];
 self.addEventListener("install", (e) => {

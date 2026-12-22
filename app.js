@@ -4,6 +4,7 @@ import { getGift, renderHeader, renderFooter, applyGiftTheme } from "./shell.js"
 import { initShare } from "./share.js";
 import { prefersReducedMotion } from "./tokens/graphics.js";
 import { MAX_LENGTH, MAX_NOTES, STORAGE_KEY, addNote, deleteNote, drawNote, exportText, exportFileName, loadNotes, saveNotes, clearNotes, charCount, cleanText, limitText, fillLevel, parseImportText, mergeNotes } from "./jar.js";
+import { encodeJar, decodeJar, linkSizeLabel, LINK_LIMITS, PREFIX } from "./jarlink.js";
 import { buildJar, renderSlips } from "./art.js";
 
 const gift = getGift(document.documentElement.dataset.gift);
@@ -51,6 +52,8 @@ function renderAll({ animateNewest = false } = {}) {
   $("export-btn").disabled = notes.length === 0;
   $("copy-btn").disabled = notes.length === 0;
   $("clear-btn").disabled = notes.length === 0;
+  $("send-make").disabled = notes.length === 0;
+  $("send-result").hidden = true; // the notes changed, so an earlier link would be out of date
   $("all-summary").textContent = notes.length === 0 ? "No notes yet" : `Show all ${plural(notes.length)}`;
   renderList();
 }
@@ -222,6 +225,89 @@ $("import-file").addEventListener("change", async () => {
   if (m.added > 0) { persist(); renderAll(); }
   say("keep-status", importSummary(m, r));
 });
+
+// Send a jar: the notes travel inside the link (#jar1=...). Nothing is uploaded.
+function jarUrl(hash) { return `${location.origin === "null" ? "" : location.origin}${location.pathname}#${hash}`; }
+const canShareSheet = !!navigator.share && matchMedia("(pointer: coarse)").matches;
+$("send-share").hidden = !canShareSheet;
+let sendFrom = "";
+$("send-make").addEventListener("click", () => {
+  if (notes.length === 0) return;
+  const e = encodeJar(notes, $("send-from").value);
+  sendFrom = $("send-from").value;
+  if (e.included === 0) { say("send-status", "Those notes are too long to fit in a link. Save a text file instead."); return; }
+  $("send-link").value = jarUrl(e.hash);
+  $("send-result").hidden = false;
+  const msg = [`Link ready: ${plural(e.included)}, ${linkSizeLabel(e.hash)}.`];
+  if (e.left > 0) msg.push(`A link has a size limit, so it holds your newest ${plural(e.included)} and leaves out the ${e.left} oldest. Save a text file to keep every note.`);
+  if (e.hash.length > LINK_LIMITS.softHashChars) msg.push("This link is long. Some chat apps cut long links, so check that it opens before you rely on it.");
+  say("send-status", msg.join(" "));
+  $("send-link").focus(); $("send-link").select();
+});
+$("send-copy").addEventListener("click", async () => {
+  const f = $("send-link");
+  try { await navigator.clipboard.writeText(f.value); say("send-status", "Link copied. Paste it into a message."); }
+  catch { f.focus(); f.select(); say("send-status", "Your browser blocked copying. The link is selected; copy it by hand."); }
+});
+$("send-share").addEventListener("click", async () => {
+  const who = cleanText(sendFrom).replace(/\s+/g, " ");
+  const text = `${who ? `${who} sent` : "I sent"} you a jar of gratitude notes. Draw one when you need a lift:`;
+  try { await navigator.share({ title: "A gratitude jar for you", text, url: $("send-link").value }); }
+  catch (err) { if (err && err.name !== "AbortError") say("send-status", "Sharing did not work. Use Copy link instead."); }
+});
+
+// Opening a jar link: a separate panel, so the reader's own notes are never overwritten.
+let received = null;
+let lastReceivedDrawn = null;
+function setReceivedControls({ draw, keep }) { $("recv-draw").hidden = !draw; $("recv-keep").hidden = !keep; }
+function openReceived() {
+  const h = location.hash;
+  if (!h.startsWith("#" + PREFIX)) return;
+  const r = decodeJar(h);
+  lastReceivedDrawn = null; $("recv-drawn").hidden = true; $("recv-draw").textContent = "Draw a note"; $("recv-keep").disabled = false; say("recv-status", "");
+  if (!r.ok) {
+    received = null;
+    $("recv-intro").textContent = r.reason === "too-big"
+      ? "This jar link is too long to open safely."
+      : "This jar link looks damaged or incomplete, so it could not be opened. Ask the sender for a new one.";
+    setReceivedControls({ draw: false, keep: false });
+  } else {
+    received = r;
+    const who = r.from ? r.from : "Someone";
+    $("recv-intro").textContent = `${who} sent you a jar with ${plural(r.notes.length)}. Draw one when you need a lift. It is kept apart from your own jar, which stays exactly as it is.`;
+    setReceivedControls({ draw: true, keep: true });
+  }
+  $("received-wrap").hidden = false;
+  $("received").scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+}
+function closeReceived() {
+  received = null;
+  $("received-wrap").hidden = true;
+  history.replaceState(null, "", location.pathname + location.search);
+}
+$("recv-draw").addEventListener("click", () => {
+  if (!received) return;
+  const pick = drawNote(received.notes, lastReceivedDrawn);
+  if (!pick) return;
+  lastReceivedDrawn = pick.id;
+  $("recv-drawn-date").textContent = pick.date ? `From ${pick.date}` : "From an earlier day";
+  $("recv-drawn-text").textContent = pick.text;
+  const box = $("recv-drawn");
+  box.hidden = false;
+  animate(box, [{ opacity: 0, transform: "translateY(14px) scale(0.97)" }, { opacity: 1, transform: "translateY(0) scale(1)" }], { duration: 520, easing: "cubic-bezier(0.32, 0.72, 0, 1)" });
+  $("recv-draw").textContent = "Draw another";
+});
+$("recv-keep").addEventListener("click", () => {
+  if (!received) return;
+  const m = mergeNotes(notes, received.notes.map(({ text, date }) => ({ text, date })));
+  notes = m.notes; lastDeleted = null; $("undo-btn").hidden = true;
+  if (m.added > 0) { persist(); renderAll(); }
+  $("recv-keep").disabled = true;
+  say("recv-status", importSummary(m));
+});
+$("recv-close").addEventListener("click", closeReceived);
+window.addEventListener("hashchange", openReceived);
+openReceived();
 
 // Another tab changed the jar
 window.addEventListener("storage", (e) => {

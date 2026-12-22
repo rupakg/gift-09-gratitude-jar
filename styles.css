@@ -62,9 +62,17 @@
 .slip-line { stroke: color-mix(in srgb, var(--text) 40%, transparent); stroke-width: 1.5; stroke-linecap: round; fill: none; }
 .jar-count { margin: 0; font-weight: 600; text-align: center; }
 
-/* Hints */
+/* Hints, send-a-jar and received jar */
 .hint { color: var(--muted); font-size: var(--text-sm); max-width: none; }
 .hint strong { color: var(--text); }
+.card input[type="text"] { width: 100%; }
+#send-from + .actions { margin-top: var(--space-4); }
+.send-result { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+.send-result > label { margin-bottom: 0; }
+.send-result .actions { margin-top: 0; }
+.received { border-color: var(--accent); }
+.received .actions { margin-top: var(--space-4); }
+.received .drawn { margin-top: var(--space-4); }
 
 /* Form */
 textarea { width: 100%; resize: vertical; min-height: 6rem; }
@@ -98,7 +106,7 @@ summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: c
   .note-item .btn { justify-self: end; }
 }
 @media print {
-  .site-header, .site-footer, .share, .actions, .danger, #add-form, .stage { display: none; }
+  .site-header, .site-footer, .share, .actions, .danger, #add-form, .stage, .send-result, #received-wrap { display: none; }
 }
 
 /* Hero icon: jar with a heart. The heart pops in once; static when motion is reduced. */
