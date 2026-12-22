@@ -1,0 +1,9 @@
+{
+  "name": "Gratitude Jar",
+  "short_name": "Gratitude Jar",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FBF6EE",
+  "theme_color": "#FBF6EE",
+  "icons": [{ "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
+}

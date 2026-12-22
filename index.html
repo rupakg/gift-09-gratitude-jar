@@ -1,0 +1,124 @@
+<!doctype html>
+<!-- Per-app edits: data-gift (gift number from series-config), data-skin, title/meta below, and the <main> content. -->
+<html lang="en" data-skin="warm" data-gift="9">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gratitude Jar</title>
+  <meta name="description" content="Drop in small thank-yous, draw one at random when you need it, and keep a text copy. Free, private, works offline.">
+  <meta name="theme-color" content="#FBF6EE">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <!-- Open Graph and Twitter. Replace the gift-09-gratitude-jar host after the Vercel URL exists.
+       Per-app image slot: /og/og.png (1200x630). Never change it after release. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Gratitude Jar">
+  <meta property="og:description" content="Drop in small thank-yous, draw one at random when you need it, and keep a text copy. Free, private, works offline.">
+  <meta property="og:image" content="https://gift-09-gratitude-jar.vercel.app/og/og.png">
+  <meta property="og:url" content="https://gift-09-gratitude-jar.vercel.app/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Gratitude Jar">
+  <meta name="twitter:description" content="Drop in small thank-yous, draw one at random when you need it, and keep a text copy. Free, private, works offline.">
+  <meta name="twitter:image" content="https://gift-09-gratitude-jar.vercel.app/og/og.png">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="site-main" id="main" tabindex="-1">
+    <div class="hero-band">
+      <div class="container container--narrow">
+        <p class="eyebrow" id="gift-eyebrow"></p>
+        <h1 class="fx-fade-rise" id="app-title">Gratitude Jar</h1>
+        <p class="fx-fade-rise" style="--i: 1">Write down one small good thing a day. Drop it in the jar. When you need a lift, draw one at random.</p>
+      </div>
+    </div>
+    <div class="container container--narrow">
+      <section class="notice" id="data-warning" aria-labelledby="warn-h">
+        <h2 id="warn-h" class="notice-title">Your notes live only in this browser</h2>
+        <p>They are saved on this device and never sent anywhere. <strong>Clearing your browser data, using a private window, or switching device or browser will erase them.</strong> Use <strong>Keep a copy</strong> below to save a text file now and then.</p>
+      </section>
+
+      <section class="stage" aria-label="Your jar">
+        <div class="jar-wrap">
+          <svg id="jar" class="jar" viewBox="0 0 300 360" role="img" aria-labelledby="jar-label" focusable="false"></svg>
+        </div>
+        <p class="jar-count" id="jar-label" aria-live="polite"></p>
+      </section>
+
+      <div class="bezel"><section class="card" aria-labelledby="add-h">
+        <h2 id="add-h">Add a note</h2>
+        <form id="add-form" autocomplete="off">
+          <label for="note-text">What are you grateful for today?</label>
+          <textarea id="note-text" rows="3" maxlength="400" placeholder="A warm cup of coffee, a call from a friend..." aria-describedby="note-count note-status"></textarea>
+          <div class="field-row">
+            <span class="count" id="note-count" aria-live="off">0 / 280</span>
+            <button type="submit" class="btn" id="add-btn">Add to jar</button>
+          </div>
+          <p class="status" id="note-status" role="status" aria-live="polite"></p>
+        </form>
+      </section></div>
+
+      <div class="bezel"><section class="card" aria-labelledby="draw-h">
+        <h2 id="draw-h">Draw a note</h2>
+        <p>Need a lift? Pull one out at random.</p>
+        <button type="button" class="btn" id="draw-btn">Draw a note</button>
+        <div class="drawn" id="drawn" role="status" aria-live="polite" tabindex="-1" hidden>
+          <p class="drawn-date" id="drawn-date"></p>
+          <p class="drawn-text" id="drawn-text"></p>
+        </div>
+      </section></div>
+
+      <div class="bezel"><section class="card" aria-labelledby="keep-h">
+        <h2 id="keep-h">Keep a copy</h2>
+        <p>Save every note as a plain text file you can store anywhere, or copy the text.</p>
+        <div class="actions">
+          <button type="button" class="btn" id="export-btn">Save as text file</button>
+          <button type="button" class="btn btn--ghost" id="copy-btn">Copy text</button>
+        </div>
+        <p class="status" id="keep-status" role="status" aria-live="polite"></p>
+        <input id="copy-fallback" type="text" readonly hidden aria-label="Text to copy">
+      </section></div>
+
+      <div class="bezel"><section class="card" aria-labelledby="all-h">
+        <h2 id="all-h">All notes</h2>
+        <details id="all-details">
+          <summary id="all-summary">Show all notes</summary>
+          <ol class="note-list" id="note-list"></ol>
+        </details>
+        <p class="status" id="list-status" role="status" aria-live="polite"></p>
+        <button type="button" class="btn btn--ghost" id="undo-btn" hidden>Undo delete</button>
+      </section></div>
+
+      <section class="card danger" aria-labelledby="clear-h">
+        <h2 id="clear-h">Empty the jar</h2>
+        <p>This deletes every note from this browser. It cannot be undone. Save a copy first.</p>
+        <button type="button" class="btn btn--danger" id="clear-btn">Empty the jar</button>
+        <div id="clear-confirm" class="confirm" hidden>
+          <p id="clear-msg" role="alert"></p>
+          <div class="actions">
+            <button type="button" class="btn btn--danger" id="clear-yes">Yes, delete all notes</button>
+            <button type="button" class="btn btn--ghost" id="clear-no">Keep my notes</button>
+          </div>
+        </div>
+      </section>
+
+      <p class="data-as-of" id="offline-status" role="status" aria-live="polite"></p>
+
+      <div class="share">
+        <button type="button" class="btn" id="share-btn">Share this gift</button>
+        <p class="data-as-of" id="share-status" role="status" aria-live="polite"></p>
+        <input id="share-fallback" type="text" readonly hidden aria-label="Link to copy">
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+</body>
+</html>
