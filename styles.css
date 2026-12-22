@@ -58,6 +58,7 @@
 .slip-2 { fill: var(--surface); }
 .slip-3 { fill: color-mix(in srgb, #D9694B 35%, var(--surface)); }
 .slip-4 { fill: color-mix(in srgb, #2F7D8C 30%, var(--surface)); }
+.slip-heart { fill: var(--heart-red, #D7263D); opacity: 0.9; }
 .slip-line { stroke: color-mix(in srgb, var(--text) 40%, transparent); stroke-width: 1.5; stroke-linecap: round; fill: none; }
 .jar-count { margin: 0; font-weight: 600; text-align: center; }
 

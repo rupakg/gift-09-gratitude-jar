@@ -48,8 +48,9 @@ export function renderSlips(slipsGroup, count, { animateNewest = false } = {}) {
     const s = slipSlot(k);
     const outer = el("g", { class: "slip-outer" }, slipsGroup);
     const g = el("g", { transform: `translate(${s.x} ${s.y}) rotate(${s.rot})` }, outer);
-    el("rect", { class: `slip slip-${s.tone}`, x: -17, y: -9, width: 34, height: 18, rx: 3 }, g);
-    el("path", { class: "slip-line", d: "M-11 -2 H11 M-11 4 H5" }, g);
+    el("rect", { class: `slip slip-${s.tone}`, x: -23, y: -12, width: 46, height: 24, rx: 4 }, g);
+    el("path", { class: "slip-heart", d: "M-14 5 C-20 0.5 -19.5 -4.5 -16.3 -4.5 C-15.2 -4.5 -14 -3.7 -14 -2.7 C-14 -3.7 -12.8 -4.5 -11.7 -4.5 C-8.5 -4.5 -8 0.5 -14 5Z" }, g);
+    el("path", { class: "slip-line", d: "M-5 -3.5 H16 M-5 3.5 H10" }, g);
     if (k === n - 1) newest = outer;
   }
   return animateNewest ? newest : null;
