@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBF6EE"/><stop offset="1" stop-color="#F3E9DA"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <g transform="translate(740 24) scale(1.5)">
+    <path d="M62 92 H238 Q254 96 254 118 V312 Q254 336 230 336 H70 Q46 336 46 312 V118 Q46 96 62 92Z" fill="#FFFFFF" fill-opacity="0.75" stroke="#8A7F77" stroke-width="4"/>
+    <g stroke="#2B2320" stroke-opacity="0.25">
+      <g transform="translate(78 296) rotate(-12)"><rect x="-17" y="-9" width="34" height="18" rx="3" fill="#DDE3C4"/></g>
+      <g transform="translate(111 298) rotate(8)"><rect x="-17" y="-9" width="34" height="18" rx="3" fill="#F2D78E"/></g>
+      <g transform="translate(144 294) rotate(-5)"><rect x="-17" y="-9" width="34" height="18" rx="3" fill="#FFFFFF"/></g>
+      <g transform="translate(177 297) rotate(14)"><rect x="-17" y="-9" width="34" height="18" rx="3" fill="#F0C2B4"/></g>
+      <g transform="translate(210 295) rotate(-9)"><rect x="-17" y="-9" width="34" height="18" rx="3" fill="#BCD7DC"/></g>
+      <g transform="translate(94 266) rotate(10)"><rect x="-17" y="-9" width="34" height="18" rx="3" fill="#F2D78E"/></g>
+      <g transform="translate(127 268) rotate(-14)"><rect x="-17" y="-9" width="34" height="18" rx="3" fill="#FFFFFF"/></g>
+      <g transform="translate(160 264) rotate(6)"><rect x="-17" y="-9" width="34" height="18" rx="3" fill="#F0C2B4"/></g>
+      <g transform="translate(193 267) rotate(-8)"><rect x="-17" y="-9" width="34" height="18" rx="3" fill="#BCD7DC"/></g>
+      <g transform="translate(78 236) rotate(7)"><rect x="-17" y="-9" width="34" height="18" rx="3" fill="#FFFFFF"/></g>
+      <g transform="translate(111 238) rotate(-10)"><rect x="-17" y="-9" width="34" height="18" rx="3" fill="#F0C2B4"/></g>
+      <g transform="translate(144 234) rotate(12)"><rect x="-17" y="-9" width="34" height="18" rx="3" fill="#DDE3C4"/></g>
+      <g transform="translate(177 237) rotate(-4)"><rect x="-17" y="-9" width="34" height="18" rx="3" fill="#F2D78E"/></g>
+      <g transform="translate(210 235) rotate(9)"><rect x="-17" y="-9" width="34" height="18" rx="3" fill="#BCD7DC"/></g>
+    </g>
+    <rect x="56" y="62" width="188" height="30" rx="9" fill="#5A6B1B"/>
+    <path d="M70 72 H230 M70 82 H230" stroke="#fff" stroke-opacity="0.45" stroke-width="2"/>
+    <g transform="translate(150 70) rotate(20) translate(0 -70)"><rect x="-17" y="-9" width="34" height="18" rx="3" fill="#F2D78E" stroke="#2B2320" stroke-opacity="0.25"/></g>
+  </g>
+  <text x="84" y="192" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" letter-spacing="3" fill="#6B5D52">PLAYING SANTA: GIFTS UNWRAPPED</text>
+  <text x="80" y="318" font-family="Georgia, 'Iowan Old Style', serif" font-weight="700" font-size="96" fill="#2A2420">Gratitude Jar</text>
+  <text x="84" y="410" font-family="Helvetica Neue, Arial, sans-serif" font-size="30" fill="#6B5D52">Drop in thank-yous. Draw one when you need it.</text>
+  <rect x="84" y="518" width="140" height="52" rx="26" fill="#5A6B1B"/>
+  <text x="154" y="552" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="22" letter-spacing="2" fill="#fff">GIFT 9</text>
+</svg>
