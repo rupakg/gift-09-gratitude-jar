@@ -26,9 +26,8 @@
 .btn:disabled.btn--danger { background: var(--danger); }
 
 /* The always-visible data warning */
-.notice { background: var(--accent-soft); border: 2px solid var(--accent); border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5); }
-.notice-title { font-size: var(--text-lg); margin: 0 0 var(--space-2); }
-.notice p { margin: 0; }
+.notice { margin: var(--space-4) auto 0; font-size: var(--text-sm); color: var(--muted); text-align: center; max-width: 52ch; }
+.notice strong { color: var(--text); font-weight: 600; }
 
 /* Jar */
 .stage { display: grid; justify-items: center; gap: var(--space-3); }
@@ -81,7 +80,7 @@ summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: c
   .note-item .btn { justify-self: end; }
 }
 @media print {
-  .site-header, .site-footer, .share, .actions, .danger, #add-form, .notice + .stage { display: none; }
+  .site-header, .site-footer, .share, .actions, .danger, #add-form, .stage { display: none; }
 }
 
 /* Hero icon: jar with a heart. The heart pops in once; static when motion is reduced. */

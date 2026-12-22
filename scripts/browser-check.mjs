@@ -59,7 +59,7 @@ await open(BASE);
 check((await jarCount()).includes("empty"), "empty jar message");
 check(await ev(`document.getElementById("draw-btn").disabled && document.getElementById("export-btn").disabled && document.getElementById("clear-btn").disabled`), "draw, export and empty are disabled when the jar is empty");
 // The data warning is visible without scrolling interaction and in every state
-const warnVisible = `(() => { const w = document.getElementById("data-warning"); const r = w.getBoundingClientRect(); return w.offsetParent !== null && getComputedStyle(w).display !== "none" && r.height > 40 && /only in this browser/i.test(w.textContent) && /erase/i.test(w.textContent); })()`;
+const warnVisible = `(() => { const w = document.getElementById("data-warning"); const r = w.getBoundingClientRect(); return w.offsetParent !== null && getComputedStyle(w).display !== "none" && r.height > 20 && /only in this browser/i.test(w.textContent) && /erase/i.test(w.textContent); })()`;
 check(await ev(warnVisible), "clear-data warning is visible on first load");
 
 check(await ev(`document.getElementById("undo-btn").getBoundingClientRect().height === 0 && document.getElementById("clear-confirm").getBoundingClientRect().height === 0`), "hidden buttons take no space (undo, clear confirm)");
