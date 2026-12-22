@@ -81,3 +81,11 @@ summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: c
 @media print {
   .site-header, .site-footer, .share, .actions, .danger, #add-form, .notice + .stage { display: none; }
 }
+
+/* Hero icon: jar with a heart. The heart pops in once; static when motion is reduced. */
+.hero-art { display: block; width: clamp(80px, 22vw, 112px); margin-bottom: var(--space-3); }
+.hero-art .heart { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-art .heart { animation: hero-heart-pop 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+}
+@keyframes hero-heart-pop { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); } }
