@@ -3,7 +3,7 @@ import config from "./series-config.js";
 import { getGift, renderHeader, renderFooter, applyGiftTheme } from "./shell.js";
 import { initShare } from "./share.js";
 import { prefersReducedMotion } from "./tokens/graphics.js";
-import { MAX_LENGTH, MAX_NOTES, STORAGE_KEY, addNote, deleteNote, drawNote, exportText, exportFileName, loadNotes, saveNotes, clearNotes, charCount, cleanText, limitText, fillLevel } from "./jar.js";
+import { MAX_LENGTH, MAX_NOTES, STORAGE_KEY, addNote, deleteNote, drawNote, exportText, exportFileName, loadNotes, saveNotes, clearNotes, charCount, cleanText, limitText, fillLevel, parseImportText, mergeNotes } from "./jar.js";
 import { buildJar, renderSlips } from "./art.js";
 
 const gift = getGift(document.documentElement.dataset.gift);
@@ -193,6 +193,35 @@ $("clear-yes").addEventListener("click", () => {
   $("note-text").focus();
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("clear-confirm").hidden) { closeConfirm(); $("clear-btn").focus(); } });
+
+// Add notes from a text file (this app's export, or plain paragraphs). Merges; never replaces.
+function importSummary(m, extra = {}) {
+  const parts = [m.added > 0 ? `Added ${plural(m.added)} to your jar.` : "No new notes were added."];
+  if (m.duplicates) parts.push(`${plural(m.duplicates)} already in the jar.`);
+  if (m.full) parts.push(`The jar holds up to ${MAX_NOTES} notes, so ${plural(m.full)} did not fit.`);
+  if (extra.tooLong) parts.push(`${plural(extra.tooLong)} longer than ${MAX_LENGTH} characters ${extra.tooLong === 1 ? "was" : "were"} skipped.`);
+  return parts.join(" ");
+}
+const MAX_IMPORT_BYTES = 1_000_000;
+$("import-btn").addEventListener("click", () => $("import-file").click());
+$("import-file").addEventListener("change", async () => {
+  const input = $("import-file");
+  const file = input.files && input.files[0];
+  input.value = "";
+  if (!file) return;
+  if (file.size > MAX_IMPORT_BYTES) { say("keep-status", "That file is too large (the limit is 1 MB)."); return; }
+  let text;
+  try { text = await file.text(); } catch { say("keep-status", "That file could not be read."); return; }
+  const r = parseImportText(text);
+  if (r.notes.length === 0) {
+    say("keep-status", r.tooLong ? `No notes were added: ${plural(r.tooLong)} longer than ${MAX_LENGTH} characters.` : "No notes were found in that file.");
+    return;
+  }
+  const m = mergeNotes(notes, r.notes);
+  notes = m.notes; lastDeleted = null; $("undo-btn").hidden = true;
+  if (m.added > 0) { persist(); renderAll(); }
+  say("keep-status", importSummary(m, r));
+});
 
 // Another tab changed the jar
 window.addEventListener("storage", (e) => {

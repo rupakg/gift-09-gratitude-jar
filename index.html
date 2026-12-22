@@ -86,7 +86,10 @@
         <div class="actions">
           <button type="button" class="btn" id="export-btn">Save as text file</button>
           <button type="button" class="btn btn--ghost" id="copy-btn">Copy text</button>
+          <button type="button" class="btn btn--ghost" id="import-btn">Add notes from a text file</button>
+          <input id="import-file" type="file" accept=".txt,text/plain" hidden aria-label="Text file with notes to add">
         </div>
+        <p class="hint">Got a file from a saved jar? Adding it puts those notes into this jar and skips any already here.</p>
         <p class="status" id="keep-status" role="status" aria-live="polite"></p>
         <input id="copy-fallback" type="text" readonly hidden aria-label="Text to copy">
       </section></div>

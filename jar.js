@@ -37,7 +37,7 @@ export function addNote(notes, rawText, now = new Date(), makeId = defaultId) {
   return { ok: true, note, notes: [...notes, note] };
 }
 
-function defaultId(notes) {
+export function defaultId(notes) {
   const used = new Set(notes.map((n) => n.id));
   let id;
   do { id = Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); } while (used.has(id));
@@ -109,3 +109,54 @@ export function clearNotes(storage) {
 // How full the jar looks, 0 to 1. Reaches full at 40 notes; notes beyond that still count.
 export const JAR_FULL_AT = 40;
 export function fillLevel(count) { return Math.max(0, Math.min(1, count / JAR_FULL_AT)); }
+
+// Import. Reads this app's own export format (numbered entries, "N. [date] text", continuation lines indented
+// three spaces). Any other text is read as one note per blank-line-separated paragraph.
+// Returns { notes: [{ text, date }], tooLong, format }. Nothing here touches the jar.
+const ENTRY = /^\d+\.\s+\[(\d{4}-\d{2}-\d{2})?\]\s?(.*)$/;
+export function parseImportText(raw) {
+  const text = String(raw ?? "").replace(/\r\n?/g, "\n");
+  const lines = text.split("\n");
+  const entries = [];
+  let cur = null;
+  for (const line of lines) {
+    const m = ENTRY.exec(line);
+    if (m) { cur = { date: m[1] || "", lines: [m[2]] }; entries.push(cur); }
+    else if (cur) cur.lines.push(line.startsWith("   ") ? line.slice(3) : line);
+  }
+  let found, format;
+  if (entries.length) {
+    format = "export";
+    found = entries.map((e) => ({ text: cleanText(e.lines.join("\n")), date: e.date }));
+  } else if (/^\s*Gratitude Jar\s*\nExported \d{4}-\d{2}-\d{2}/.test(text)) {
+    format = "export";
+    found = []; // an export of an empty jar
+  } else {
+    format = "text";
+    found = text.split(/\n\s*\n/).map((p) => ({ text: cleanText(p), date: "" }));
+  }
+  const notes = [];
+  let tooLong = 0;
+  for (const n of found) {
+    if (!n.text) continue;
+    if (charCount(n.text) > MAX_LENGTH) { tooLong++; continue; }
+    notes.push(n);
+  }
+  return { notes, tooLong, format };
+}
+
+// Merge incoming notes into the jar. Skips notes already there (same text and date) and stops at MAX_NOTES.
+export function mergeNotes(existing, incoming, makeId = defaultId) {
+  const key = (n) => `${n.date}|${n.text}`;
+  const seen = new Set(existing.map(key));
+  let notes = [...existing];
+  let added = 0, duplicates = 0, full = 0;
+  for (const n of incoming) {
+    if (seen.has(key(n))) { duplicates++; continue; }
+    if (notes.length >= MAX_NOTES) { full++; continue; }
+    seen.add(key(n));
+    notes = [...notes, { id: makeId(notes), text: n.text, date: n.date }];
+    added++;
+  }
+  return { notes, added, duplicates, full };
+}

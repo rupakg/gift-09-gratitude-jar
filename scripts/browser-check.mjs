@@ -195,6 +195,23 @@ await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-m
 await open(BASE); await addNoteUI("Motion note"); 
 check(await ev(`document.getAnimations().length >= 1`) , "normal motion: the new slip animates");
 
+// Import from a text file (the file the export step saved above)
+await size(375, 900); await open(BASE); await ev(`localStorage.clear()`); await open(BASE);
+const exported = join(out, files[0]);
+const setFile = async (path) => { const doc = await send("DOM.getDocument"); const q = await send("DOM.querySelector", { nodeId: doc.result.root.nodeId, selector: "#import-file" }); await send("DOM.setFileInputFiles", { files: [path], nodeId: q.result.nodeId }); await sleep(400); };
+await setFile(exported);
+check((await jarCount()) === "3 notes in the jar" && /^Added 3 notes/.test(await ev(`document.getElementById("keep-status").textContent`)), "import: the exported file adds its 3 notes (" + await ev(`document.getElementById("keep-status").textContent`) + ")");
+await setFile(exported);
+check((await jarCount()) === "3 notes in the jar" && /No new notes were added\. 3 notes already in the jar/.test(await ev(`document.getElementById("keep-status").textContent`)), "import: importing the same file again adds nothing (duplicates skipped)");
+const plain = join(out, "plain-import.txt"); writeFileSync(plain, "Sunshine\n\nA good book\n"); await setFile(plain);
+check((await jarCount()) === "5 notes in the jar", "import: a plain text file adds one note per paragraph");
+await ev(`document.getElementById("all-details").open = true`);
+check(await ev(`[...document.querySelectorAll("#note-list .note-text")].some(e => e.textContent === "Sunshine")`), "import: imported notes appear in the list as text");
+const empty = join(out, "empty-import.txt"); writeFileSync(empty, "  \n"); await setFile(empty);
+check((await ev(`document.getElementById("keep-status").textContent`)).includes("No notes were found"), "import: an empty file is reported, nothing added");
+
+await ev(`localStorage.clear()`);
+
 // Print: controls hidden
 await send("Emulation.setEmulatedMedia", { media: "print" });
 check(await ev(`getComputedStyle(document.getElementById("add-form")).display === "none" && getComputedStyle(document.querySelector(".site-header")).display === "none"`), "print view hides controls");

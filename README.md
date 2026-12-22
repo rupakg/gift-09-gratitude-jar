@@ -17,7 +17,8 @@ Try it: [Gratitude Jar](https://gift-09-gratitude-jar.vercel.app/)
 3. When you want a lift, press **Draw a note**. A random note comes out; press **Draw another** for more. It will not repeat the one just drawn.
 4. Press **Save as text file** to download every note, or **Copy text** to copy it.
 5. Open **All notes** to read them all. **Delete** removes one note; **Undo delete** brings it back.
-6. **Empty the jar** deletes every note from this browser after one more confirmation.
+6. **Add notes from a text file** puts the notes from a saved file into your jar. It skips notes already there, and works with files from **Save as text file** or any plain text with one note per paragraph.
+7. **Empty the jar** deletes every note from this browser after one more confirmation.
 
 ## Stack
 

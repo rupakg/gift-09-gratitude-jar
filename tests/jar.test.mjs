@@ -128,3 +128,48 @@ test("source has no network calls, eval or innerHTML", async () => {
     assert.doesNotMatch(src, /innerHTML|eval\(|XMLHttpRequest|\bfetch\(|sendBeacon/, f);
   }
 });
+
+import { parseImportText, mergeNotes } from "../jar.js";
+
+test("parseImportText reads this app's export, including multi-line notes", () => {
+  const notes = [
+    { id: "a", text: "Coffee with a friend", date: "2026-12-20" },
+    { id: "b", text: "Line one\nLine two\n\nAfter a blank", date: "2026-12-21" },
+    { id: "c", text: "1. numbered text inside", date: "" },
+  ];
+  const r = parseImportText(exportText(notes, d(2026, 12, 22)));
+  assert.equal(r.format, "export");
+  assert.deepEqual(r.notes.map((x) => x.text), ["Coffee with a friend", "Line one\nLine two\n\nAfter a blank", "1. numbered text inside"]);
+  assert.deepEqual(r.notes.map((x) => x.date), ["2026-12-20", "2026-12-21", ""]);
+});
+
+test("parseImportText: an indented line that looks like an entry stays inside its note", () => {
+  const notes = [{ id: "a", text: "First\n2. [2026-01-01] not a new entry", date: "2026-12-20" }];
+  const r = parseImportText(exportText(notes, d(2026, 12, 22)));
+  assert.deepEqual(r.notes, [{ text: "First\n2. [2026-01-01] not a new entry", date: "2026-12-20" }]);
+});
+
+test("parseImportText: export of an empty jar gives no notes, not a note", () => {
+  const r = parseImportText(exportText([], d(2026, 12, 22)));
+  assert.deepEqual(r, { notes: [], tooLong: 0, format: "export" });
+});
+
+test("parseImportText: plain text becomes one note per paragraph; long ones are counted and skipped", () => {
+  const r = parseImportText("Sunshine today\r\n\r\nA good book\n\n" + "x".repeat(MAX_LENGTH + 1) + "\n\n   \n");
+  assert.equal(r.format, "text");
+  assert.deepEqual(r.notes, [{ text: "Sunshine today", date: "" }, { text: "A good book", date: "" }]);
+  assert.equal(r.tooLong, 1);
+  assert.deepEqual(parseImportText(""), { notes: [], tooLong: 0, format: "text" });
+});
+
+test("mergeNotes skips duplicates (same text and date), keeps order, stops at the cap", () => {
+  let k = 0; const mk = () => "m" + ++k;
+  const have = [{ id: "x", text: "Same", date: "2026-12-20" }];
+  const r = mergeNotes(have, [{ text: "Same", date: "2026-12-20" }, { text: "Same", date: "2026-12-21" }, { text: "New", date: "" }, { text: "New", date: "" }], mk);
+  assert.equal(r.added, 2);
+  assert.equal(r.duplicates, 2);
+  assert.deepEqual(r.notes.map((n) => n.text), ["Same", "Same", "New"]);
+  const big = Array.from({ length: MAX_NOTES }, (_, i) => ({ id: "i" + i, text: "n" + i, date: "" }));
+  const r2 = mergeNotes(big, [{ text: "extra", date: "" }], mk);
+  assert.equal(r2.added, 0); assert.equal(r2.full, 1); assert.equal(r2.notes.length, MAX_NOTES);
+});
