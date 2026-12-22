@@ -2,7 +2,7 @@
 
 ![Gratitude Jar preview](og/og.png)
 
-Drop in small thank-yous, draw one at random when you need a lift, and keep a plain text copy. Notes stay in your browser, nothing is sent anywhere, and it works offline once loaded. Free, MIT licensed, provided as-is.
+Drop in small thank-yous, draw one at random when you need a lift, and keep a plain text copy. Notes stay in your browser unless you choose to send a jar link, and it works offline once loaded. Free, MIT licensed, provided as-is.
 
 Part of the Playing Santa: Gifts Unwrapped series. Find every gift at the [Gifting Apps Hub](https://playing-santa-hub.vercel.app/).
 
