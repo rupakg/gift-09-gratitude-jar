@@ -38,7 +38,17 @@
 .jar-shine { fill: none; stroke: var(--surface); stroke-width: 6; stroke-linecap: round; opacity: 0.8; }
 .jar-lid-body { fill: var(--accent); }
 .jar-lid-line { stroke: var(--on-accent); stroke-width: 2; opacity: 0.45; fill: none; }
-.jar-heart { fill: var(--accent); opacity: 0.28; }
+.jar { --heart-red: #D7263D; }
+.jar-heart { fill: var(--heart-red); }
+/* A soft red halo behind the heart pulses slowly (transform and opacity only). Static glow when motion is reduced. */
+.jar-heart-glow { fill: var(--heart-red); transform-box: fill-box; transform-origin: center; opacity: 0.55; transform: scale(1.5); }
+@media (prefers-reduced-motion: no-preference) {
+  .jar-heart-glow { animation: jar-heart-pulse 4.5s ease-in-out infinite; }
+}
+@keyframes jar-heart-pulse {
+  0%, 100% { opacity: 0.25; transform: scale(1.2); }
+  50% { opacity: 0.9; transform: scale(1.9); }
+}
 .slip { stroke: color-mix(in srgb, var(--text) 25%, transparent); stroke-width: 1; }
 .slip-0 { fill: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
 .slip-1 { fill: color-mix(in srgb, #E3A92F 45%, var(--surface)); }

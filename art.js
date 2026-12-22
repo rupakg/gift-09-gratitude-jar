@@ -20,6 +20,8 @@ export function slipSlot(k) {
 export function buildJar(svg) {
   svg.textContent = "";
   const defs = el("defs", {}, svg);
+  const glow = el("filter", { id: "jar-heart-blur", x: "-100%", y: "-100%", width: "300%", height: "300%" }, defs);
+  el("feGaussianBlur", { stdDeviation: 9 }, glow);
   const clip = el("clipPath", { id: "jar-clip" }, defs);
   el("path", { d: "M62 92 H238 Q254 96 254 118 V312 Q254 336 230 336 H70 Q46 336 46 312 V118 Q46 96 62 92Z" }, clip);
   const back = el("g", { class: "jar-back" }, svg);
@@ -31,6 +33,7 @@ export function buildJar(svg) {
   const lid = el("g", { class: "jar-lid" }, svg);
   el("rect", { class: "jar-lid-body", x: 56, y: 62, width: 188, height: 30, rx: 9 }, lid);
   el("path", { class: "jar-lid-line", d: "M70 72 H230 M70 82 H230" }, lid);
+  el("path", { class: "jar-heart-glow", d: "M150 244 C150 244 128 229 128 215 C128 204 142 202 150 212 C158 202 172 204 172 215 C172 229 150 244 150 244Z", filter: "url(#jar-heart-blur)" }, front);
   el("path", { class: "jar-heart", d: "M150 244 C150 244 128 229 128 215 C128 204 142 202 150 212 C158 202 172 204 172 215 C172 229 150 244 150 244Z" }, front);
   return { slips };
 }
