@@ -63,7 +63,7 @@
 .jar-count { margin: 0; font-weight: 600; text-align: center; }
 
 /* Hints, send-a-jar and received jar */
-.hint { color: var(--muted); font-size: var(--text-sm); max-width: none; }
+.hint { color: var(--muted); font-size: var(--text-sm); max-width: none; margin-top: var(--space-4); }
 .hint strong { color: var(--text); }
 .card input[type="text"] { width: 100%; }
 #send-from + .actions { margin-top: var(--space-4); }
